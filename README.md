@@ -118,7 +118,3 @@ The `-override` flag is documented in the [OpenModelica User's Guide](https://op
 | Simulation    | OpenModelica   |
 | Testing       | pytest         |
 | OS            | Ubuntu 24.04   |
-
-## License
-
-MIT
