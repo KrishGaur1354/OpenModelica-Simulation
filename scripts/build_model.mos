@@ -1,0 +1,8 @@
+// build_model.mos — OpenModelica script to compile TwoConnectedTanks
+// Run: omc scripts/build_model.mos
+// Output: TwoConnectedTanks executable + _init.xml in the model/ directory
+
+cd("../model");
+loadFile("TwoConnectedTanks.mo");
+simulate(TwoConnectedTanks, stopTime=4.0);
+getErrorString();

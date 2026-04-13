@@ -1,0 +1,35 @@
+# virtual env
+.venv/
+venv/
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# openmodelica build artifacts (generated, not source)
+model/TwoConnectedTanks
+model/TwoConnectedTanks.exe
+model/*_init.xml
+model/*_res.mat
+model/*_res.csv
+model/*.json
+model/*.libs
+model/*.log
+model/*.makefile
+model/*.c
+model/*.h
+model/*.o
+
+# ide
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# os
+.DS_Store
+Thumbs.db
