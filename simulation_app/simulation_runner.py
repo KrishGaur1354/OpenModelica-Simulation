@@ -3,6 +3,8 @@ Simulation runner — wraps QProcess to execute the OpenModelica binary
 asynchronously and stream output back to the UI via signals.
 """
 
+import os
+
 from PyQt6.QtCore import QObject, QProcess, pyqtSignal
 
 from simulation_app.validators import SimulationValidator, ValidationResult
@@ -28,6 +30,7 @@ class SimulationRunner(QObject):
         super().__init__(parent)
         self._process: QProcess | None = None
         self._validator = SimulationValidator()
+        self._result_csv_path: str = ""
 
     @property
     def is_running(self) -> bool:
@@ -36,6 +39,11 @@ class SimulationRunner(QObject):
             self._process is not None
             and self._process.state() != QProcess.ProcessState.NotRunning
         )
+
+    @property
+    def result_csv_path(self) -> str:
+        """Path to the generated CSV result file after a successful run."""
+        return self._result_csv_path
 
     def start(
         self, executable_path: str, start_time: int, stop_time: int
@@ -66,12 +74,21 @@ class SimulationRunner(QObject):
         self._process.finished.connect(self._on_finished)
         self._process.errorOccurred.connect(self._on_error)
 
-        # build the override argument per openmodelica docs
+        # the executable expects its init.xml and writes results
+        # in the current working directory, so cd there first
+        exe_dir = os.path.dirname(executable_path) or "."
+        self._process.setWorkingDirectory(exe_dir)
+
+        # predict where the result csv will land so the ui can plot it
+        exe_name = os.path.splitext(os.path.basename(executable_path))[0]
+        self._result_csv_path = os.path.join(exe_dir, f"{exe_name}_res.csv")
+
+        # build arguments per openmodelica docs
         override_arg = (
             f"-override=startTime={start_time},stopTime={stop_time}"
         )
 
-        self._process.start(executable_path, [override_arg])
+        self._process.start(executable_path, [override_arg, "-outputFormat=csv"])
 
     def stop(self) -> None:
         """Kill a running simulation if one exists."""
